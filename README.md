@@ -1,5 +1,10 @@
 # egui-focus-recovery
 
+[![crates.io](https://img.shields.io/crates/v/egui-focus-recovery.svg)](https://crates.io/crates/egui-focus-recovery)
+[![docs.rs](https://docs.rs/egui-focus-recovery/badge.svg?version=0.35)](https://docs.rs/egui-focus-recovery/0.35)
+[![CI](https://github.com/Spodeian/egui-focus-recovery/actions/workflows/ci.yml/badge.svg?branch=egui-0.35)](https://github.com/Spodeian/egui-focus-recovery/actions/workflows/ci.yml?query=branch%3Aegui-0.35)
+[![License: MIT OR Apache-2.0](https://img.shields.io/crates/l/egui-focus-recovery.svg)](#license)
+
 An [`egui`](https://github.com/emilk/egui) `Plugin` that moves keyboard focus to the next control when `egui` removes or disables the focused one.
 
 Without it, `egui` drops focus when the focused widget disappears (a "Dismiss" button that hides itself) or is disabled (a "Submit" button that disables itself). Keyboard and screen-reader users are left with nothing focused, and Tab starts again from the first control. With it, focus goes to the control that took the old one's place:
@@ -59,3 +64,5 @@ This repository mirrors `egui`'s minor version:
 ## License
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this crate by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
