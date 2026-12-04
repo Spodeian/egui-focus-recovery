@@ -7,9 +7,10 @@ license = "MIT OR Apache-2.0"
 description = "egui Plugin that moves keyboard focus to the next control when the focused one is removed or disabled"
 readme = "README.md"
 repository = "https://github.com/Spodeian/egui-focus-recovery"
+documentation = "https://docs.rs/egui-focus-recovery"
 keywords = ["egui", "focus", "keyboard", "accessibility"]
 categories = ["accessibility", "gui"]
-exclude = ["/.github"]
+include = ["/src", "/README.md", "/CHANGELOG.md", "/LICENSE-APACHE", "/LICENSE-MIT"]
 
 [dependencies]
 egui = { version = "0.36", default-features = false }

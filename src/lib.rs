@@ -16,6 +16,18 @@
 //! let ctx = egui::Context::default();
 //! ctx.add_plugin(egui_focus_recovery::FocusRecoveryPlugin::default());
 //! ```
+//!
+//! # Version compatibility
+//!
+//! This crate mirrors `egui`'s minor version: `egui-focus-recovery` `0.36` works with `egui` `0.36`.
+//!
+//! # On the web
+//!
+//! [`egui-web-accesskit`](https://docs.rs/egui-web-accesskit/0.36) mirrors `egui`'s AccessKit tree to
+//! the browser's DOM, so screen readers and the browser's Tab order follow the focus this plugin
+//! moves.
+
+#![warn(missing_docs)]
 
 use egui::{Context, Event, FocusDirection, Id, Key, Ui, ViewportIdMap, WidgetRect};
 
