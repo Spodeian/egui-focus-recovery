@@ -1,11 +1,12 @@
 [package]
 name = "egui-focus-recovery"
-version = "0.1.0"
+version = "0.37.0"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
 description = "egui Plugin that moves keyboard focus to the next control when the focused one is removed or disabled"
 readme = "README.md"
+repository = "https://github.com/Spodeian/egui-focus-recovery"
 keywords = ["egui", "focus", "keyboard", "accessibility"]
 categories = ["accessibility", "gui"]
 exclude = ["/.github"]
