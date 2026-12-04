@@ -8,7 +8,7 @@ Without it, `egui` drops focus when the focused widget disappears (a "Dismiss" b
 - else the one before it;
 - else nowhere, as in plain `egui`.
 
-Focus that leaves a control on purpose (Escape, a click elsewhere, `surrender_focus`, Tab) is not moved.
+If the user pressed Shift+Tab, Up or Left in the frame the control vanished, focus goes to the control before it instead, and Down or Right do not move focus on a second step. Focus that leaves a control on purpose (Escape, a click elsewhere, `surrender_focus`, Tab) is not moved, and focus never goes to a control behind a modal.
 
 The plugin only uses `egui`'s own focus, so it works on every platform: native, web, and through AccessKit adapters, which report the new focus to screen readers. On the web, pair it with `egui-web-accesskit` (see below).
 
@@ -42,7 +42,9 @@ This needs `egui-web-accesskit` 0.37.5, 0.36.5 or 0.35.5 or later: earlier versi
 
 ## How it works
 
-At the start of each pass the plugin remembers the focused widget. At the end, if that widget is gone or disabled and focus has not moved elsewhere, it requests focus for the focusable widget at the same position in that widget's layer. It uses a position, not the next widget's id, because `egui`'s automatic ids shift when a widget disappears, so the widgets after it come back with new ids.
+At the start of each pass the plugin remembers the focused widget, per viewport (an immediate viewport runs its pass inside its parent's). At the end, if that widget is gone or disabled and focus has not moved elsewhere, it requests focus for the focusable widget after the last control before it that is still there. It finds the place that way, not by the next widget's id, because `egui`'s automatic ids shift after a widget that is added or removed, so the widgets after the lost one can come back with new ids.
+
+When a control is also added ahead of the lost one in the same frame, widgets with automatic ids (such as buttons) shift too, and the plugin falls back to the first control in the layer. Widgets with their own id (such as a `TextEdit` with an `id_salt`) keep their place.
 
 ## Version compatibility
 
