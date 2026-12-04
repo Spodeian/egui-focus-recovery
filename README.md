@@ -10,21 +10,35 @@ Without it, `egui` drops focus when the focused widget disappears (a "Dismiss" b
 
 Focus that leaves a control on purpose (Escape, a click elsewhere, `surrender_focus`, Tab) is not moved.
 
-The plugin only uses `egui`'s own focus, so it works on every platform: native, web, and through AccessKit adapters, which report the new focus to screen readers. With [`egui-web-accesskit`](https://crates.io/crates/egui-web-accesskit), the browser's DOM focus follows it too.
+The plugin only uses `egui`'s own focus, so it works on every platform: native, web, and through AccessKit adapters, which report the new focus to screen readers. On the web, pair it with `egui-web-accesskit` (see below).
 
 ## Quick start
 
-Add the branch matching your `egui` version to `Cargo.toml`, and register the plugin once during app setup (for example inside `eframe`'s `CreationContext` callback):
+Add the crate version matching your `egui` version to `Cargo.toml`, and register the plugin once during app setup (for example inside `eframe`'s `CreationContext` callback):
 
 ```toml
 [dependencies]
-# For egui 0.37 (use branch = "egui-0.36" or "egui-0.35" for older egui):
-egui-focus-recovery = { git = "https://github.com/Spodeian/egui-focus-recovery" }
+# For egui 0.37 (use "0.36" or "0.35" for older egui):
+egui-focus-recovery = "0.37"
+
+# Or pin a version-mirrored branch from git:
+# egui-focus-recovery = { git = "https://github.com/Spodeian/egui-focus-recovery", branch = "egui-0.36" }
 ```
 
 ```rust
 cc.egui_ctx.add_plugin(egui_focus_recovery::FocusRecoveryPlugin::default());
 ```
+
+## On the web, with egui-web-accesskit
+
+[`egui-web-accesskit`](https://github.com/Spodeian/egui-web-accesskit) mirrors `egui`'s AccessKit tree, focus included, to the browser's DOM, so screen readers and the browser's own Tab order see the focus this plugin moves. Add both plugins:
+
+```rust
+cc.egui_ctx.add_plugin(egui_web_accesskit::WebAccessKitPlugin::new("the_canvas_id"));
+cc.egui_ctx.add_plugin(egui_focus_recovery::FocusRecoveryPlugin::default());
+```
+
+This needs `egui-web-accesskit` 0.37.5, 0.36.5 or 0.35.5 or later: earlier versions ignore a focus change made in the same frame that the focused control is removed. `egui-web-accesskit`'s end-to-end tests run both plugins together in Chrome, Firefox and WebKit.
 
 ## How it works
 
@@ -34,11 +48,11 @@ At the start of each pass the plugin remembers the focused widget. At the end, i
 
 This repository mirrors `egui`'s minor version:
 
-| `egui` | `egui-focus-recovery` | Branch      |
-| ------ | --------------------- | ----------- |
-| `0.37` | `0.37`                | `main`      |
-| `0.36` | `0.36`                | `egui-0.36` |
-| `0.35` | `0.35`                | `egui-0.35` |
+| `egui` | `egui-focus-recovery` | Branch      | Minimum Rust |
+| ------ | --------------------- | ----------- | ------------ |
+| `0.37` | `0.37`                | `main`      | 1.95         |
+| `0.36` | `0.36`                | `egui-0.36` | 1.95         |
+| `0.35` | `0.35`                | `egui-0.35` | 1.92         |
 
 ## License
 
