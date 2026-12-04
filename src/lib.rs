@@ -280,7 +280,7 @@ mod tests {
         let ctx = context();
         let controls = [("A", true, true)];
         pass(&ctx, RawInput::default(), &controls);
-        ctx.memory_mut(|mem| mem.request_focus(Id::unique("never drawn")));
+        ctx.memory_mut(|mem| mem.request_focus(Id::new("never drawn")));
         pass(&ctx, RawInput::default(), &controls);
         // `egui` drops it; the plugin must not hand it to "A".
         assert_eq!(ctx.memory(|mem| mem.focused()), None);
