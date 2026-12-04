@@ -117,8 +117,7 @@ mod tests {
     /// Runs one pass with `controls` in the background layer and returns each drawn label's id.
     fn pass(ctx: &Context, input: RawInput, controls: &[Control]) -> Vec<(&'static str, Id)> {
         let mut ids = Vec::new();
-        ctx.run_ui(input, |ui| draw(ui, controls, &mut ids))
-            .drop_without_applying_deltas();
+        let _ = ctx.run_ui(input, |ui| draw(ui, controls, &mut ids));
         ids
     }
 
@@ -175,8 +174,7 @@ mod tests {
         let ctx = context();
         let run = |show: bool| {
             let mut ids = Vec::new();
-            ctx.run_ui(RawInput::default(), |ui| draw(ui, show, &mut ids))
-                .drop_without_applying_deltas();
+            let _ = ctx.run_ui(RawInput::default(), |ui| draw(ui, show, &mut ids));
             ids
         };
         let ids = run(true);
@@ -266,12 +264,11 @@ mod tests {
         let ids = pass(&ctx, RawInput::default(), &controls);
         ctx.memory_mut(|mem| mem.request_focus(ids[0].1));
         pass(&ctx, RawInput::default(), &controls);
-        ctx.run_ui(RawInput::default(), |ui| {
+        let _ = ctx.run_ui(RawInput::default(), |ui| {
             let mut drawn = Vec::new();
             draw(ui, &controls, &mut drawn);
             ui.memory_mut(|mem| mem.surrender_focus(drawn[0].1));
-        })
-        .drop_without_applying_deltas();
+        });
         assert_eq!(ctx.memory(|mem| mem.focused()), None);
     }
 
@@ -280,7 +277,7 @@ mod tests {
         let ctx = context();
         let controls = [("A", true, true)];
         pass(&ctx, RawInput::default(), &controls);
-        ctx.memory_mut(|mem| mem.request_focus(Id::unique("never drawn")));
+        ctx.memory_mut(|mem| mem.request_focus(Id::new("never drawn")));
         pass(&ctx, RawInput::default(), &controls);
         // `egui` drops it; the plugin must not hand it to "A".
         assert_eq!(ctx.memory(|mem| mem.focused()), None);
@@ -291,13 +288,12 @@ mod tests {
         let ctx = context();
         let run = |ctx: &Context, show_b: bool| {
             let mut ids = Vec::new();
-            ctx.run_ui(RawInput::default(), |ui| {
+            let _ = ctx.run_ui(RawInput::default(), |ui| {
                 draw(ui, &[("Background", true, true)], &mut ids);
                 egui::Window::new("Window").show(ui.ctx(), |ui| {
                     draw(ui, &[("A", true, true), ("B", show_b, true)], &mut ids);
                 });
-            })
-            .drop_without_applying_deltas();
+            });
             ids
         };
         let ids = run(&ctx, true);
@@ -332,7 +328,7 @@ mod tests {
             .as_ref()
             .unwrap()
             .focus;
-        output.drop_without_applying_deltas();
+        drop(output);
         assert_eq!(focus, after.unwrap().accesskit_id());
     }
 }
