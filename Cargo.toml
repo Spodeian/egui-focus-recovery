@@ -1,0 +1,14 @@
+[package]
+name = "egui-focus-recovery"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+description = "egui Plugin that moves keyboard focus to the next control when the focused one is removed or disabled"
+readme = "README.md"
+keywords = ["egui", "focus", "keyboard", "accessibility"]
+categories = ["accessibility", "gui"]
+exclude = ["/.github"]
+
+[dependencies]
+egui = { version = "0.37", default-features = false }
