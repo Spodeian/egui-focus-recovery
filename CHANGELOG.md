@@ -6,6 +6,11 @@ All notable changes to `egui-focus-recovery` are documented here. The crate vers
 - `0.36.x` (`egui-0.36` branch) targets `egui` `0.36`
 - `0.35.x` (`egui-0.35` branch) targets `egui` `0.35`
 
+## 0.37.1 / 0.36.1 / 0.35.1
+
+### Changed
+- Documentation only: source comments that read as informal notes now say "Known limitation", and one constant's documentation sentence is corrected. No behaviour change.
+
 ## 0.37.0 / 0.36.0 / 0.35.0
 
 ### Added
