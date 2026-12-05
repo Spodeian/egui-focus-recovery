@@ -17,6 +17,8 @@ If the user pressed Shift+Tab, Up or Left in the frame the control vanished, foc
 
 The plugin only uses `egui`'s own focus, so it works on every platform: native, web, and through AccessKit adapters, which report the new focus to screen readers. On the web, pair it with `egui-web-accesskit` (see below).
 
+**[Try the live demo](https://spodeian.github.io/egui-focus-recovery/)**: tab to a control that removes or disables itself, and switch the recovery on and off to compare.
+
 ## Quick start
 
 Add the crate version matching your `egui` version to `Cargo.toml`, and register the plugin once during app setup (for example inside `eframe`'s `CreationContext` callback):
@@ -33,6 +35,8 @@ egui-focus-recovery = "0.37"
 ```rust
 cc.egui_ctx.add_plugin(egui_focus_recovery::FocusRecoveryPlugin::default());
 ```
+
+To turn it off and on while the app runs, call `FocusRecoveryPlugin::set_enabled(&ctx, false)` (and `true`); `FocusRecoveryPlugin::is_enabled(&ctx)` reads it back.
 
 ## On the web, with egui-web-accesskit
 
