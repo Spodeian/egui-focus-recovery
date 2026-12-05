@@ -13,4 +13,4 @@ categories = ["accessibility", "gui"]
 include = ["/src", "/README.md", "/CHANGELOG.md", "/LICENSE-APACHE", "/LICENSE-MIT"]
 
 [dependencies]
-egui = { version = "0.37", default-features = false }
+egui = { version = "0.38", default-features = false }
