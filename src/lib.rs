@@ -79,7 +79,7 @@ fn focusable(widget: &WidgetRect) -> bool {
 /// Whether the last focus-moving key this pass went backwards (Shift+Tab, Up or Left), the same
 /// keys `egui` reads.
 ///
-/// shortcut: ignores the lost widget's event filter (`egui` keeps it private), so an arrow key a
+/// Known limitation: this ignores the lost widget's event filter (`egui` keeps it private), so an arrow key a
 /// vanished text field would have kept still picks the neighbour on that side.
 fn moving_back(ctx: &Context) -> bool {
     ctx.input(|input| {
