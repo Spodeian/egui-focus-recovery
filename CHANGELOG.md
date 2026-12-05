@@ -6,7 +6,7 @@ All notable changes to `egui-focus-recovery` are documented here. The crate vers
 - `0.36.x` (`egui-0.36` branch) targets `egui` `0.36`
 - `0.35.x` (`egui-0.35` branch) targets `egui` `0.35`
 
-## Unreleased
+## 0.37.2 / 0.36.2 / 0.35.2
 
 ### Added
 - `FocusRecoveryPlugin::set_enabled` and `is_enabled`: turn recovery on or off while the app runs (it starts on), for a settings toggle or to compare with plain `egui`.
