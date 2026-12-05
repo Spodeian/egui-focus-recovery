@@ -1,0 +1,11 @@
+C:\Users\Liam\Code\temp\efr\examples\demo\target\wasm32-unknown-unknown\debug\deps\peniko-b3172808f15d60ba.d: C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\lib.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\blend.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\brush.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\gradient.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\image.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\style.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\impl_bytemuck.rs
+
+C:\Users\Liam\Code\temp\efr\examples\demo\target\wasm32-unknown-unknown\debug\deps\libpeniko-b3172808f15d60ba.rmeta: C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\lib.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\blend.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\brush.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\gradient.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\image.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\style.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\impl_bytemuck.rs
+
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\lib.rs:
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\blend.rs:
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\brush.rs:
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\gradient.rs:
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\image.rs:
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\style.rs:
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\peniko-0.6.1\src\impl_bytemuck.rs:
