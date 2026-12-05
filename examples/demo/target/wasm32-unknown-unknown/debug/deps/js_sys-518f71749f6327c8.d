@@ -1,0 +1,9 @@
+C:\Users\Liam\AppData\Local\Temp\claude\d12f175e23655ac7\ebc941d7-7fa7-4521-b3dc-f4fe4bf3fb05\scratchpad\wt-0.36\target\wasm32-unknown-unknown\debug\deps\js_sys-518f71749f6327c8.d: C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\lib.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\mod.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\jspi.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\queue.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\task\singlethread.rs
+
+C:\Users\Liam\AppData\Local\Temp\claude\d12f175e23655ac7\ebc941d7-7fa7-4521-b3dc-f4fe4bf3fb05\scratchpad\wt-0.36\target\wasm32-unknown-unknown\debug\deps\libjs_sys-518f71749f6327c8.rmeta: C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\lib.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\mod.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\jspi.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\queue.rs C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\task\singlethread.rs
+
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\lib.rs:
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\mod.rs:
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\jspi.rs:
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\queue.rs:
+C:\Users\Liam\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.107\src\futures\task\singlethread.rs:
