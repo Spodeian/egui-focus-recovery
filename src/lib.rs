@@ -34,11 +34,43 @@ use egui::{Context, Event, FocusDirection, Id, Key, Ui, ViewportIdMap, WidgetRec
 /// Moves keyboard focus to the next control when `egui` removes or disables the focused one.
 ///
 /// See the [crate documentation](crate) for details.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct FocusRecoveryPlugin {
+    /// Whether focus is recovered. Switched at run time by [`FocusRecoveryPlugin::set_enabled`].
+    enabled: bool,
     /// The widget that had focus when each viewport's pass began. Keyed by viewport because an
     /// immediate viewport runs its whole pass inside its parent's.
     focused_at_start: ViewportIdMap<Id>,
+}
+
+impl Default for FocusRecoveryPlugin {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            focused_at_start: ViewportIdMap::default(),
+        }
+    }
+}
+
+impl FocusRecoveryPlugin {
+    /// Turns focus recovery on or off while the app runs (it starts on). Returns `false` when
+    /// the plugin was never added to `ctx`. Useful for a settings toggle or a demo that
+    /// compares `egui`'s own behaviour with this plugin's.
+    pub fn set_enabled(ctx: &Context, enabled: bool) -> bool {
+        ctx.with_plugin(|plugin: &mut Self| {
+            plugin.enabled = enabled;
+            if !enabled {
+                plugin.focused_at_start.clear();
+            }
+        })
+        .is_some()
+    }
+
+    /// Whether focus recovery is on. `false` when the plugin was never added to `ctx`.
+    pub fn is_enabled(ctx: &Context) -> bool {
+        ctx.with_plugin(|plugin: &mut Self| plugin.enabled)
+            .unwrap_or(false)
+    }
 }
 
 impl egui::Plugin for FocusRecoveryPlugin {
@@ -48,6 +80,9 @@ impl egui::Plugin for FocusRecoveryPlugin {
 
     fn on_begin_pass(&mut self, ui: &mut Ui) {
         // `egui` drops focus from a disabled widget while the pass draws it, so remember it now.
+        if !self.enabled {
+            return;
+        }
         let ctx = ui.ctx();
         match ctx.memory(|mem| mem.focused()) {
             Some(id) => self.focused_at_start.insert(ctx.viewport_id(), id),
@@ -249,6 +284,36 @@ mod tests {
         ("After", true, true),
         ("Last", true, true),
     ];
+
+    #[test]
+    fn can_be_switched_off_and_on_at_run_time() {
+        let ctx = context();
+        assert!(FocusRecoveryPlugin::is_enabled(&ctx));
+        let ids = pass(&ctx, RawInput::default(), &DISMISS);
+        let id = ids.iter().find(|(label, _)| *label == "Dismiss").unwrap().1;
+        ctx.memory_mut(|mem| mem.request_focus(id));
+        pass(&ctx, RawInput::default(), &DISMISS);
+
+        assert!(FocusRecoveryPlugin::set_enabled(&ctx, false));
+        assert!(!FocusRecoveryPlugin::is_enabled(&ctx));
+        let ids = pass(&ctx, RawInput::default(), &DISMISSED);
+        assert_eq!(focused_label(&ctx, &ids), None, "plain egui drops focus");
+
+        FocusRecoveryPlugin::set_enabled(&ctx, true);
+        let ids = pass(&ctx, RawInput::default(), &DISMISS);
+        let id = ids.iter().find(|(label, _)| *label == "Dismiss").unwrap().1;
+        ctx.memory_mut(|mem| mem.request_focus(id));
+        pass(&ctx, RawInput::default(), &DISMISS);
+        let ids = pass(&ctx, RawInput::default(), &DISMISSED);
+        assert_eq!(focused_label(&ctx, &ids), Some("After"));
+    }
+
+    #[test]
+    fn switching_a_missing_plugin_reports_false() {
+        let ctx = Context::default();
+        assert!(!FocusRecoveryPlugin::set_enabled(&ctx, false));
+        assert!(!FocusRecoveryPlugin::is_enabled(&ctx));
+    }
 
     #[test]
     fn tab_as_the_control_vanishes_goes_to_the_next() {
