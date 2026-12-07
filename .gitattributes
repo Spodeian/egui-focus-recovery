@@ -1,1 +1,4 @@
 *.sh text eol=lf
+
+# Shell scripts must keep LF line endings or bash cannot run them on Windows.
+.githooks/* text eol=lf
