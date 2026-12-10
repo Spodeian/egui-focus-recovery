@@ -6,6 +6,11 @@ All notable changes to `egui-focus-recovery` are documented here. The crate vers
 - `0.36.x` (`egui-0.36` branch) targets `egui` `0.36`
 - `0.35.x` (`egui-0.35` branch) targets `egui` `0.35`
 
+## 0.37.3
+
+### Changed
+- Release automation: added tag-triggered crates.io trusted publishing workflow (`.github/workflows/release.yml`) and `docs.rs` wasm32 target metadata.
+
 ## 0.37.2 / 0.36.2 / 0.35.2
 
 ### Added

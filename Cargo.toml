@@ -1,6 +1,6 @@
 [package]
 name = "egui-focus-recovery"
-version = "0.37.2"
+version = "0.37.3"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
@@ -11,6 +11,10 @@ documentation = "https://docs.rs/egui-focus-recovery"
 keywords = ["egui", "focus", "keyboard", "accessibility"]
 categories = ["accessibility", "gui"]
 include = ["/src", "/README.md", "/CHANGELOG.md", "/LICENSE-APACHE", "/LICENSE-MIT"]
+
+[package.metadata.docs.rs]
+default-target = "wasm32-unknown-unknown"
+targets = ["wasm32-unknown-unknown", "x86_64-unknown-linux-gnu"]
 
 [dependencies]
 egui = { version = "0.37", default-features = false }
