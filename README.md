@@ -1,7 +1,7 @@
 # egui-focus-recovery
 
 [![crates.io](https://img.shields.io/crates/v/egui-focus-recovery.svg)](https://crates.io/crates/egui-focus-recovery)
-[![docs.rs](https://docs.rs/egui-focus-recovery/badge.svg?version=0.37)](https://docs.rs/egui-focus-recovery/0.37)
+[![docs.rs](https://docs.rs/egui-focus-recovery/badge.svg?version=0.38)](https://docs.rs/egui-focus-recovery/0.38)
 [![CI](https://github.com/Spodeian/egui-focus-recovery/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Spodeian/egui-focus-recovery/actions/workflows/ci.yml?query=branch%3Amain)
 [![License: MIT OR Apache-2.0](https://img.shields.io/crates/l/egui-focus-recovery.svg)](#license)
 
@@ -25,11 +25,11 @@ Add the crate version matching your `egui` version to `Cargo.toml`, and register
 
 ```toml
 [dependencies]
-# For egui 0.37 (use "0.36" or "0.35" for older egui):
-egui-focus-recovery = "0.37"
+# For egui 0.38 (use "0.37", "0.36", or "0.35" for older egui):
+egui-focus-recovery = "0.38"
 
 # Or pin a version-mirrored branch from git:
-# egui-focus-recovery = { git = "https://github.com/Spodeian/egui-focus-recovery", branch = "egui-0.36" }
+# egui-focus-recovery = { git = "https://github.com/Spodeian/egui-focus-recovery", branch = "egui-0.37" }
 ```
 
 ```rust
@@ -47,7 +47,7 @@ cc.egui_ctx.add_plugin(egui_web_accesskit::WebAccessKitPlugin::new("the_canvas_i
 cc.egui_ctx.add_plugin(egui_focus_recovery::FocusRecoveryPlugin::default());
 ```
 
-This needs `egui-web-accesskit` 0.37.5, 0.36.5 or 0.35.5 or later: earlier versions ignore a focus change made in the same frame that the focused control is removed. `egui-web-accesskit`'s end-to-end tests run both plugins together in Chrome, Firefox and WebKit.
+This needs `egui-web-accesskit` 0.38 (or 0.37.5+, 0.36.5+, 0.35.5+ on older lines): earlier versions ignore a focus change made in the same frame that the focused control is removed. `egui-web-accesskit`'s end-to-end tests run both plugins together in Chrome, Firefox and WebKit.
 
 ## How it works
 
@@ -61,7 +61,8 @@ This repository mirrors `egui`'s minor version:
 
 | `egui` | `egui-focus-recovery` | Branch      | Minimum Rust |
 | ------ | --------------------- | ----------- | ------------ |
-| `0.37` | `0.37`                | `main`      | 1.95         |
+| `0.38` | `0.38`                | `main`      | 1.95         |
+| `0.37` | `0.37`                | `egui-0.37` | 1.95         |
 | `0.36` | `0.36`                | `egui-0.36` | 1.95         |
 | `0.35` | `0.35`                | `egui-0.35` | 1.92         |
 

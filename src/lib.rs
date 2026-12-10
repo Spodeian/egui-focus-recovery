@@ -19,11 +19,11 @@
 //!
 //! # Version compatibility
 //!
-//! This crate mirrors `egui`'s minor version: `egui-focus-recovery` `0.37` works with `egui` `0.37`.
+//! This crate mirrors `egui`'s minor version: `egui-focus-recovery` `0.38` works with `egui` `0.38`.
 //!
 //! # On the web
 //!
-//! [`egui-web-accesskit`](https://docs.rs/egui-web-accesskit/0.37) mirrors `egui`'s AccessKit tree to
+//! [`egui-web-accesskit`](https://docs.rs/egui-web-accesskit/0.38) mirrors `egui`'s AccessKit tree to
 //! the browser's DOM, so screen readers and the browser's Tab order follow the focus this plugin
 //! moves.
 
@@ -616,5 +616,66 @@ mod tests {
             .focus;
         output.drop_without_applying_deltas();
         assert_eq!(focus, after.unwrap().accesskit_id());
+    }
+
+    #[test]
+    fn recovers_focus_when_embedded_view_disappears() {
+        let ctx = context();
+        let embedded_id = Id::unique("embedded");
+        let run = |show_embedded: bool| {
+            let mut ids = Vec::new();
+            let mut embedded_resp_id = None;
+            ctx.run_ui(RawInput::default(), |ui| {
+                draw(ui, &[("Before", true, true)], &mut ids);
+                if show_embedded {
+                    let resp =
+                        ui.add(egui::EmbeddedView::new(embedded_id).size(egui::vec2(100.0, 40.0)));
+                    embedded_resp_id = Some(resp.id);
+                }
+                draw(ui, &[("After", true, true)], &mut ids);
+            })
+            .drop_without_applying_deltas();
+            (ids, embedded_resp_id)
+        };
+
+        let (_, embedded) = run(true);
+        ctx.memory_mut(|mem| mem.request_focus(embedded.unwrap()));
+        run(true);
+
+        let (ids, _) = run(false);
+        assert_eq!(focused_label(&ctx, &ids), Some("After"));
+    }
+
+    #[test]
+    fn preserves_focused_via_on_shift_tab_and_reports_none_on_recovery() {
+        let ctx = context();
+        let controls = [("A", true, true), ("B", true, true)];
+        let ids = pass(&ctx, RawInput::default(), &controls);
+        ctx.memory_mut(|mem| mem.request_focus(ids[1].1));
+        pass(&ctx, RawInput::default(), &controls);
+
+        // Shift+Tab onto an earlier control defers focus via `FocusDirection::Previous` to next pass.
+        pass(&ctx, keys_input(&[(Key::Tab, SHIFT)]), &controls);
+        let mut via_inside_pass = None;
+        ctx.run_ui(RawInput::default(), |ui| {
+            let mut drawn = Vec::new();
+            draw(ui, &controls, &mut drawn);
+            via_inside_pass = ui.memory(|mem| mem.focused_via());
+        })
+        .drop_without_applying_deltas();
+        assert_eq!(focused_label(&ctx, &ids), Some("A"));
+        assert_eq!(via_inside_pass, Some(FocusDirection::Previous));
+
+        // Disappearing focused control recovers focus via `request_focus`, so `focused_via` is `None`.
+        let after = pass(
+            &ctx,
+            RawInput::default(),
+            &[("A", false, true), ("B", true, true)],
+        );
+        assert_eq!(focused_label(&ctx, &after), Some("B"));
+        assert_eq!(
+            ctx.memory(|mem| mem.focused_via()),
+            Some(FocusDirection::None)
+        );
     }
 }

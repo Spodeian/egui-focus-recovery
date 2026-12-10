@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, egui-0.36, egui-0.35]
+    branches: [main, egui-0.37, egui-0.36, egui-0.35]
   pull_request:
   workflow_dispatch:
 
@@ -36,7 +36,22 @@ jobs:
       - name: Docs with warnings denied
         env:
           RUSTDOCFLAGS: -D warnings
-        run: cargo doc --no-deps
+        run: |
+          cargo doc --no-deps
+          cargo doc --no-deps --target wasm32-unknown-unknown
+
+  msrv:
+    name: MSRV (1.95)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.95
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: |
+          cargo check
+          cargo check --target wasm32-unknown-unknown
 
   deploy:
     name: Publish the demo page (latest main only)

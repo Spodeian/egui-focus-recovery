@@ -7,5 +7,5 @@ step "demo" bash -c "cd examples/demo && cargo fmt --check && cargo build && car
 step "tests" cargo test
 step "clippy" cargo clippy --all-targets -- -D warnings
 step "clippy wasm32" cargo clippy --target wasm32-unknown-unknown -- -D warnings
-step "docs" cargo doc --no-deps
+step "docs" bash -c "cargo doc --no-deps && cargo doc --no-deps --target wasm32-unknown-unknown"
 step "advisories" cargo deny --all-features check advisories
