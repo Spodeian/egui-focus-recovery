@@ -8,15 +8,15 @@ license = "MIT OR Apache-2.0"
 # Browser-only demo: the egui dependencies are restricted to wasm32, so a native build compiles
 # to a stub that explains how to run it.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-eframe = { version = "0.37.0", default-features = false, features = [
+eframe = { version = "0.38.0", default-features = false, features = [
     "accesskit",
     "default_fonts",
     "glow",
     "wayland",
     "x11",
 ] }
-egui = "0.37.0"
-egui-web-accesskit = "0.37.6"
+egui = "0.38.0"
+egui-web-accesskit = { git = "https://github.com/Spodeian/egui-web-accesskit", rev = "e8f8a11ae8655addfd71c1543f92880a7260f92b" }
 egui-focus-recovery = { path = "../.." }
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
