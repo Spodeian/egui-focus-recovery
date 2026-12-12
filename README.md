@@ -11,7 +11,10 @@ Without it, `egui` drops focus when the focused widget disappears (a "Dismiss" b
 
 - the next focusable widget in the same layer (so focus stays inside a window or modal);
 - else the one before it;
-- else nowhere, as in plain `egui`.
+- else, when nothing is left there (a window, popup or notice closed), the control most recently focused outside it;
+- else the first control on screen.
+
+Focus stays dropped, as in plain `egui`, only when no control can take it.
 
 If the user pressed Shift+Tab, Up or Left in the frame the control vanished, focus goes to the control before it instead, and Down or Right do not move focus on a second step. Focus that leaves a control on purpose (Escape, a click elsewhere, `surrender_focus`, Tab) is not moved, and focus never goes to a control behind a modal.
 
@@ -51,9 +54,11 @@ This needs `egui-web-accesskit` 0.38 (or 0.37.5+, 0.36.5+, 0.35.5+ on older line
 
 ## How it works
 
-At the start of each pass the plugin remembers the focused widget, per viewport (an immediate viewport runs its pass inside its parent's). At the end, if that widget is gone or disabled and focus has not moved elsewhere, it requests focus for the focusable widget after the last control before it that is still there. It finds the place that way, not by the next widget's id, because `egui`'s automatic ids shift after a widget that is added or removed, so the widgets after the lost one can come back with new ids.
+At the start of each pass the plugin remembers the focused widget, per viewport (an immediate viewport runs its pass inside its parent's), and keeps a short history of them. At the end, if that widget is gone or disabled and focus has not moved elsewhere, it requests focus for the focusable widget after the last control before it that is still there. It finds the place that way, not by the next widget's id, because `egui`'s automatic ids shift after a widget that is added or removed, so the widgets after the lost one can come back with new ids.
 
-When a control is also added ahead of the lost one in the same frame, widgets with automatic ids (such as buttons) shift too, and the plugin falls back to the first control in the layer. Widgets with their own id (such as a `TextEdit` with an `id_salt`) keep their place.
+When a control is also added ahead of the lost one in the same frame, widgets with automatic ids (such as buttons) shift too, and the plugin keeps the lost one's position if the layer has as many controls as before, else takes the first. Widgets with their own id (such as a `TextEdit` with an `id_salt`) keep their place.
+
+The same shifting limits the history: if the layout outside a window changed while it was open, the control focus returns to can be a neighbour of the one used.
 
 ## Version compatibility
 
