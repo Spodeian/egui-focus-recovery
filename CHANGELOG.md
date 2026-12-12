@@ -7,6 +7,15 @@ All notable changes to `egui-focus-recovery` are documented here. The crate vers
 - `0.36.x` (`egui-0.36` branch) targets `egui` `0.36`
 - `0.35.x` (`egui-0.35` branch) targets `egui` `0.35`
 
+## 0.38.1
+
+### Changed
+- When the focused control disappears and its layer has no control left (a window, popup or notice closed), focus now returns to the control most recently focused outside it, else goes to the first control on screen. It used to stay dropped.
+
+### Fixed
+- An arrow key pressed as a focused text field disappears no longer picks the control before it.
+- When every control before the lost one is new in the same frame, and as many controls remain, focus keeps the lost control's position instead of going to the first control.
+
 ## 0.38.0
 
 ### Changed
