@@ -6,8 +6,11 @@
 //! and screen-reader users are then left with nothing focused, and Tab starts again from the
 //! first control. With it, focus goes to the control that took the old one's place: the next
 //! focusable widget in the same layer, else the one before it (the one before it first when the
-//! user pressed Shift+Tab, Up or Left in that frame). When no control is left in that layer, or
-//! a modal covers it, focus stays dropped, as in plain `egui`.
+//! user pressed Shift+Tab, Up or Left in that frame).
+//!
+//! When no control is left in that layer (a window, popup or notice closed), focus returns to the
+//! control most recently focused outside it, else goes to the first control on screen. Focus
+//! never goes behind a modal, and stays dropped when no control can take it.
 //!
 //! The plugin only uses `egui`'s own focus, so it works on every platform: native, web, and with
 //! AccessKit adapters, which report the new focus to screen readers.
@@ -29,7 +32,8 @@
 
 #![warn(missing_docs)]
 
-use egui::{Context, Event, FocusDirection, Id, Key, Ui, ViewportIdMap, WidgetRect};
+use egui::text_edit::TextEditState;
+use egui::{Context, Event, FocusDirection, Id, Key, LayerId, Ui, ViewportIdMap, WidgetRect};
 
 /// Moves keyboard focus to the next control when `egui` removes or disables the focused one.
 ///
@@ -41,13 +45,24 @@ pub struct FocusRecoveryPlugin {
     /// The widget that had focus when each viewport's pass began. Keyed by viewport because an
     /// immediate viewport runs its whole pass inside its parent's.
     focused_at_start: ViewportIdMap<Id>,
+    /// Recently focused widgets per viewport, the latest last: where focus returns to when the
+    /// lost widget's layer has nothing left.
+    history: ViewportIdMap<Vec<Id>>,
+    /// Modal layers seen per viewport and still drawn. `egui` only reports the top one of the
+    /// previous pass, which is not enough once that one closes over another.
+    modals: ViewportIdMap<Vec<LayerId>>,
 }
+
+/// How many focused widgets are remembered per viewport.
+const HISTORY: usize = 32;
 
 impl Default for FocusRecoveryPlugin {
     fn default() -> Self {
         Self {
             enabled: true,
             focused_at_start: ViewportIdMap::default(),
+            history: ViewportIdMap::default(),
+            modals: ViewportIdMap::default(),
         }
     }
 }
@@ -61,6 +76,8 @@ impl FocusRecoveryPlugin {
             plugin.enabled = enabled;
             if !enabled {
                 plugin.focused_at_start.clear();
+                plugin.history.clear();
+                plugin.modals.clear();
             }
         })
         .is_some()
@@ -84,6 +101,12 @@ impl egui::Plugin for FocusRecoveryPlugin {
             return;
         }
         let ctx = ui.ctx();
+        if let Some(modal) = ctx.memory(|mem| mem.top_modal_layer()) {
+            let modals = self.modals.entry(ctx.viewport_id()).or_default();
+            if !modals.contains(&modal) {
+                modals.push(modal);
+            }
+        }
         match ctx.memory(|mem| mem.focused()) {
             Some(id) => self.focused_at_start.insert(ctx.viewport_id(), id),
             None => self.focused_at_start.remove(&ctx.viewport_id()),
@@ -92,9 +115,23 @@ impl egui::Plugin for FocusRecoveryPlugin {
 
     fn on_end_pass(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx();
-        if let Some(lost) = self.focused_at_start.remove(&ctx.viewport_id())
-            && let Some(next) = replacement(ctx, lost)
-        {
+        if !self.enabled {
+            return;
+        }
+        let modals = self.modals.entry(ctx.viewport_id()).or_default();
+        modals.retain(|&modal| {
+            ctx.viewport(|viewport| viewport.this_pass.widgets.get_layer(modal).next().is_some())
+        });
+        let Some(lost) = self.focused_at_start.remove(&ctx.viewport_id()) else {
+            return;
+        };
+        let history = self.history.entry(ctx.viewport_id()).or_default();
+        history.retain(|&id| id != lost);
+        if history.len() == HISTORY {
+            history.remove(0);
+        }
+        history.push(lost);
+        if let Some(next) = replacement(ctx, lost, history, modals) {
             ctx.memory_mut(|mem| {
                 mem.request_focus(next);
                 // An arrow key pressed this pass would move on from `next`: it already lands
@@ -113,10 +150,10 @@ fn focusable(widget: &WidgetRect) -> bool {
 
 /// Whether the last focus-moving key this pass went backwards (Shift+Tab, Up or Left), the same
 /// keys `egui` reads.
-///
-/// Known limitation: this ignores the lost widget's event filter (`egui` keeps it private), so an arrow key a
-/// vanished text field would have kept still picks the neighbour on that side.
-fn moving_back(ctx: &Context) -> bool {
+/// A text field keeps its arrow keys, so only Tab counts when `lost` was one.
+// shortcut: `egui` keeps event filters private, so a vanished slider's arrow keys still count.
+fn moving_back(ctx: &Context, lost: Id) -> bool {
+    let arrows = TextEditState::load(ctx, lost).is_none();
     ctx.input(|input| {
         let mut back = false;
         for event in &input.events {
@@ -129,8 +166,9 @@ fn moving_back(ctx: &Context) -> bool {
             {
                 match key {
                     Key::Tab if modifiers.shift_only() => back = true,
-                    Key::ArrowUp | Key::ArrowLeft if !modifiers.any() => back = true,
-                    Key::Tab | Key::ArrowDown | Key::ArrowRight if !modifiers.any() => back = false,
+                    Key::ArrowUp | Key::ArrowLeft if arrows && !modifiers.any() => back = true,
+                    Key::Tab if !modifiers.any() => back = false,
+                    Key::ArrowDown | Key::ArrowRight if arrows && !modifiers.any() => back = false,
                     _ => {}
                 }
             }
@@ -139,11 +177,25 @@ fn moving_back(ctx: &Context) -> bool {
     })
 }
 
+/// Whether `layer` can take focus at the end of this pass: not behind the topmost of the
+/// `modals` still drawn. `Memory::allows_interaction` would not do, as `egui` applies the
+/// previous pass's modal until the pass is over, even one that has just closed.
+fn layer_allowed(ctx: &Context, layer: LayerId, modals: &[LayerId]) -> bool {
+    // The paint order `egui` compares layers by.
+    let height = |layer: LayerId| {
+        let position = ctx.memory(|mem| mem.layer_ids().position(|other| other == layer));
+        (layer.order, position)
+    };
+    let top = modals.iter().map(|&modal| height(modal)).max();
+    layer.order.allow_interaction() && top.is_none_or(|top| height(layer) >= top)
+}
+
 /// The control to focus instead of `lost`, when this pass removed or disabled it while it had
 /// focus: the next focusable widget in its layer (the one before when the user was moving focus
-/// backwards), else the nearest one left. `None` when focus left it on purpose, or no control is
-/// left in its layer.
-fn replacement(ctx: &Context, lost: Id) -> Option<Id> {
+/// backwards), else the nearest one left; with none left there, the latest one in `history`, else
+/// the first one in the lowest layer. `None` when focus left it on purpose, or nothing can take
+/// it.
+fn replacement(ctx: &Context, lost: Id, history: &[Id], modals: &[LayerId]) -> Option<Id> {
     if ctx.memory(|mem| mem.focused()).is_some_and(|id| id != lost) {
         return None; // Focus moved to another widget during the pass.
     }
@@ -152,14 +204,44 @@ fn replacement(ctx: &Context, lost: Id) -> Option<Id> {
         let before = viewport.prev_pass.widgets.get(lost)?;
         focusable(before).then_some(before.layer_id)
     })?;
-    if !ctx.memory(|mem| mem.allows_interaction(layer)) {
-        return None; // A modal now covers the layer, so none of its controls can take focus.
+    if ctx.viewport(|viewport| viewport.this_pass.widgets.get(lost).is_some_and(focusable)) {
+        return None; // Still there and enabled: focus was surrendered on purpose.
     }
-    let back = moving_back(ctx);
+    let back = moving_back(ctx, lost);
+    if layer_allowed(ctx, layer, modals)
+        && let Some(neighbour) = neighbour(ctx, lost, layer, back)
+    {
+        return Some(neighbour);
+    }
+    // shortcut: a remembered automatic id can belong to another widget if the layout changed
+    // meanwhile; match on rect or label too if that shows up.
+    let remembered = history.iter().rev().find(|&&id| {
+        let widget = ctx.viewport(|viewport| viewport.this_pass.widgets.get(id).copied());
+        widget
+            .is_some_and(|widget| focusable(&widget) && layer_allowed(ctx, widget.layer_id, modals))
+    });
+    if let Some(&id) = remembered {
+        return Some(id);
+    }
+    let mut layers: Vec<LayerId> =
+        ctx.viewport(|viewport| viewport.this_pass.widgets.layer_ids().collect());
+    layers.sort_by_key(|layer| (layer.order, layer.id.value()));
+    layers
+        .into_iter()
+        .filter(|&layer| layer_allowed(ctx, layer, modals))
+        .find_map(|layer| {
+            ctx.viewport(|viewport| {
+                let mut widgets = viewport.this_pass.widgets.get_layer(layer);
+                widgets
+                    .find(|widget| focusable(widget))
+                    .map(|widget| widget.id)
+            })
+        })
+}
+
+/// The control in `layer` that took the lost one's place.
+fn neighbour(ctx: &Context, lost: Id, layer: LayerId, back: bool) -> Option<Id> {
     ctx.viewport(|viewport| {
-        if viewport.this_pass.widgets.get(lost).is_some_and(focusable) {
-            return None; // Still there and enabled: focus was surrendered on purpose.
-        }
         let now: Vec<Id> = viewport
             .this_pass
             .widgets
@@ -180,8 +262,15 @@ fn replacement(ctx: &Context, lost: Id) -> Option<Id> {
             .last();
         let index = match anchor {
             Some(anchor) if back => anchor,
-            Some(anchor) => (anchor + 1).min(now.len() - 1),
-            None => 0,
+            Some(anchor) => (anchor + 1).min(now.len().saturating_sub(1)),
+            // None left either. With as many controls as before, some were swapped rather than
+            // removed: keep the lost one's place. Else start from the first.
+            None => {
+                let before = viewport.prev_pass.widgets.get_layer(layer);
+                let before: Vec<Id> = before.filter(|w| focusable(w)).map(|w| w.id).collect();
+                let place = before.iter().position(|&id| id == lost);
+                place.filter(|_| now.len() >= before.len()).unwrap_or(0)
+            }
         };
         now.get(index).copied()
     })
@@ -616,5 +705,146 @@ mod tests {
             .focus;
         output.drop_without_applying_deltas();
         assert_eq!(focus, after.unwrap().accesskit_id());
+    }
+
+    /// A background "First" and "Second", and a window with "Close" while `open`.
+    fn with_window(ctx: &Context, open: bool, modal: bool) -> Vec<(&'static str, Id)> {
+        let mut ids = Vec::new();
+        ctx.run_ui(RawInput::default(), |ui| {
+            draw(
+                ui,
+                &[("First", true, true), ("Second", true, true)],
+                &mut ids,
+            );
+            if open && modal {
+                egui::Modal::new(Id::unique("modal"))
+                    .show(ui.ctx(), |ui| draw(ui, &[("Close", true, true)], &mut ids));
+            } else if open {
+                egui::Window::new("Notice")
+                    .show(ui.ctx(), |ui| draw(ui, &[("Close", true, true)], &mut ids));
+            }
+        })
+        .drop_without_applying_deltas();
+        ids
+    }
+
+    /// Focuses each of `visited` in turn with the window open, closes it, and returns the focus.
+    fn focus_after_closing(visited: &[&str], modal: bool) -> Option<&'static str> {
+        let ctx = context();
+        with_window(&ctx, true, modal);
+        let ids = with_window(&ctx, true, modal);
+        for &target in visited {
+            let id = ids.iter().find(|(label, _)| *label == target).unwrap().1;
+            ctx.memory_mut(|mem| mem.request_focus(id));
+            with_window(&ctx, true, modal);
+        }
+        let ids = with_window(&ctx, false, modal);
+        with_window(&ctx, false, modal); // The focus must survive the next pass too.
+        focused_label(&ctx, &ids)
+    }
+
+    #[test]
+    fn closing_a_layer_returns_to_the_last_control_used_outside_it() {
+        let focus = focus_after_closing(&["Second", "Close"], false);
+        assert_eq!(focus, Some("Second"));
+    }
+
+    #[test]
+    fn closing_a_layer_with_no_history_goes_to_the_first_control() {
+        assert_eq!(focus_after_closing(&["Close"], false), Some("First"));
+    }
+
+    #[test]
+    fn closing_a_modal_returns_focus_behind_it() {
+        // `egui` still counts the modal as open while the pass that closed it ends.
+        let ctx = context();
+        let ids = with_window(&ctx, false, true);
+        ctx.memory_mut(|mem| mem.request_focus(ids[1].1));
+        with_window(&ctx, false, true);
+        let ids = with_window(&ctx, true, true);
+        let close = ids.iter().find(|(label, _)| *label == "Close").unwrap().1;
+        ctx.memory_mut(|mem| mem.request_focus(close));
+        with_window(&ctx, true, true);
+        let ids = with_window(&ctx, false, true);
+        with_window(&ctx, false, true);
+        assert_eq!(focused_label(&ctx, &ids), Some("Second"));
+    }
+
+    #[test]
+    fn closing_a_modal_over_another_does_not_go_behind_the_other() {
+        let ctx = context();
+        let run = |inner: bool| {
+            let mut ids = Vec::new();
+            ctx.run_ui(RawInput::default(), |ui| {
+                draw(ui, &[("Behind", true, true)], &mut ids);
+                egui::Modal::new(Id::unique("outer")).show(ui.ctx(), |ui| {
+                    draw(ui, &[("Outer", true, true)], &mut ids);
+                });
+                if inner {
+                    egui::Modal::new(Id::unique("inner")).show(ui.ctx(), |ui| {
+                        draw(ui, &[("Inner", true, true)], &mut ids);
+                    });
+                }
+            })
+            .drop_without_applying_deltas();
+            ids
+        };
+        run(false);
+        run(false);
+        run(true);
+        let ids = run(true);
+        let id = ids.iter().find(|(label, _)| *label == "Inner").unwrap().1;
+        ctx.memory_mut(|mem| mem.request_focus(id));
+        run(true);
+        let ids = run(false);
+        run(false);
+        assert_eq!(focused_label(&ctx, &ids), Some("Outer"));
+    }
+
+    #[test]
+    fn an_arrow_key_a_text_field_kept_does_not_pick_the_one_before() {
+        let ctx = context();
+        let run = |input: RawInput, field: bool| {
+            let mut ids = Vec::new();
+            ctx.run_ui(input, |ui| {
+                draw(ui, &[("Before", true, true)], &mut ids);
+                if field {
+                    let mut text = String::new();
+                    let edit = egui::TextEdit::singleline(&mut text).id_salt("field");
+                    ids.push(("Field", ui.add(edit).id));
+                }
+                draw(ui, &[("After", true, true)], &mut ids);
+            })
+            .drop_without_applying_deltas();
+            ids
+        };
+        let ids = run(RawInput::default(), true);
+        ctx.memory_mut(|mem| mem.request_focus(ids[1].1));
+        run(RawInput::default(), true);
+        run(RawInput::default(), true);
+        let ids = run(keys_input(&[(Key::ArrowLeft, NONE)]), false);
+        assert_eq!(focused_label(&ctx, &ids), Some("After"));
+    }
+
+    #[test]
+    fn a_control_swapped_in_ahead_keeps_the_lost_control_s_place() {
+        // Automatic ids: with a new control first, none before the lost one is recognised.
+        let ctx = context();
+        let run = |labels: &[&'static str]| {
+            let mut ids = Vec::new();
+            ctx.run_ui(RawInput::default(), |ui| {
+                for &label in labels {
+                    let button = ui.push_id(label, |ui| ui.button(label));
+                    ids.push((label, button.inner.id));
+                }
+            })
+            .drop_without_applying_deltas();
+            ids
+        };
+        let ids = run(&["A", "B", "C", "D"]);
+        ctx.memory_mut(|mem| mem.request_focus(ids[2].1));
+        run(&["A", "B", "C", "D"]);
+        let ids = run(&["W", "X", "Y", "Z"]);
+        assert_eq!(focused_label(&ctx, &ids), Some("Y"));
     }
 }
